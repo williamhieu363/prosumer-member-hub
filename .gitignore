@@ -1,0 +1,28 @@
+# Claude Code project-local tooling
+.claude/
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Local environment / secrets
+.env
+.env.*
+!.env.local.example
+
+# Test / coverage output
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local tooling / OS artifacts
+.DS_Store
+.vercel/

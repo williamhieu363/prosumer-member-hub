@@ -1,0 +1,5 @@
+-- Chạy MỘT LẦN sau khi áp migration, để cấp quyền Chủ hệ thống đầu tiên.
+-- Thay OWNER_EMAIL bằng email Google của anh. Không đưa file đã điền email lên repo.
+insert into pmh.members (email, full_name, role, status)
+values (lower('OWNER_EMAIL'), 'William Hiếu', 'owner', 'active')
+on conflict (email) do update set role = 'owner', status = 'active', updated_at = now();
