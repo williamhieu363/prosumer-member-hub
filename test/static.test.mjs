@@ -35,3 +35,13 @@ test('migration không đụng tới bảng hay trigger của Học viện', () 
     assert.doesNotMatch(sql, /public\.profiles|on_auth_user_created|handle_new_auth_user|drop /, f);
   }
 });
+
+test('có trang Chính sách bảo mật và Điều khoản sử dụng công khai, không cần đăng nhập', () => {
+  for (const f of ['app/privacy/page.js', 'app/terms/page.js']) {
+    const src = read(f);
+    assert.doesNotMatch(src, /supabase|use client/, f);
+  }
+  assert.match(read('app/privacy/page.js'), /Limited Use/);
+  assert.match(read('app/page.js'), /href="\/privacy"/);
+  assert.match(read('app/page.js'), /href="\/terms"/);
+});

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { supabase } from '../lib/supabase';
 
 export default function Home() {
@@ -47,6 +48,9 @@ export default function Home() {
             Chỉ tài khoản đã được Ban quản trị cấp quyền mới vào được.
           </p>
         </div>
+        <p className="center site-footer">
+          <Link href="/privacy">Chính sách bảo mật</Link> · <Link href="/terms">Điều khoản sử dụng</Link>
+        </p>
       </div>
     </>
   );
