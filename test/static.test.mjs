@@ -45,3 +45,11 @@ test('có trang Chính sách bảo mật và Điều khoản sử dụng công k
   assert.match(read('app/page.js'), /href="\/privacy"/);
   assert.match(read('app/page.js'), /href="\/terms"/);
 });
+
+test('mọi mục điều hướng đều có trang tương ứng', async () => {
+  const { NAV } = await import('../lib/content.js');
+  for (const n of NAV) {
+    const dir = n.href === '/hub' ? 'app/hub' : `app${n.href}`;
+    assert.ok(fs.existsSync(path.join(root, dir, 'page.js')), n.href);
+  }
+});

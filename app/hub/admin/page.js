@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { ROLES, roleLabel, isManager } from '../../../lib/roles';
-import { useMember } from '../useMember';
-import Shell, { Gate } from '../Shell';
+import { useHub } from '../HubContext';
+import { PageHero } from '../ui';
 
 const EMPTY = { email: '', full_name: '', role: 'npp_new', status: 'active' };
 
@@ -15,7 +15,7 @@ const MESSAGES = {
 };
 
 export default function Admin() {
-  const { state, member, email, signOut } = useMember();
+  const { member } = useHub();
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState('');
@@ -29,8 +29,8 @@ export default function Admin() {
   }, []);
 
   useEffect(() => {
-    if (state === 'ready' && isManager(member.role)) load();
-  }, [state, member, load]);
+    if (isManager(member.role)) load();
+  }, [member, load]);
 
   async function save(e) {
     e.preventDefault();
@@ -54,20 +54,17 @@ export default function Admin() {
     load();
   }
 
-  if (state !== 'ready') return <Gate state={state} email={email} onSignOut={signOut} />;
   if (!isManager(member.role)) {
-    return (
-      <Shell member={member} onSignOut={signOut}>
-        <p className="error">{MESSAGES.not_allowed}</p>
-      </Shell>
-    );
+    return <p className="error">{MESSAGES.not_allowed}</p>;
   }
 
   const roleChoices = member.role === 'owner' ? ROLES : ROLES.filter((r) => r.code !== 'owner' && r.code !== 'admin');
 
   return (
-    <Shell member={member} onSignOut={signOut}>
-      <h1>Quản lý thành viên</h1>
+    <>
+      <PageHero eyebrow="QUẢN TRỊ" title="Quản lý thành viên">
+        Cấp quyền, đổi vai trò hoặc khóa tài khoản thành viên Hub.
+      </PageHero>
       <p className="muted">Thêm email Google để cấp quyền vào Hub. Sửa lại cùng email để đổi vai trò hoặc khoá.</p>
 
       <div className="card" style={{ marginTop: 16 }}>
@@ -124,6 +121,6 @@ export default function Admin() {
           </tbody>
         </table>
       </div>
-    </Shell>
+    </>
   );
 }

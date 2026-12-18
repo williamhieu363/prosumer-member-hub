@@ -32,7 +32,7 @@ r = await as(U.owner, 'select slug from public.pmh_my_links()'); check('owner se
 r = await as(U.owner, `select public.pmh_admin_upsert_member('NEW@example.com','Bạn mới','npp_new','active')`); check('owner adds npp_new', !r.err, r);
 r = await as(U.owner, `select public.pmh_admin_upsert_member('ad@example.com','Admin','admin','active')`); check('owner adds admin', !r.err, r);
 r = await as(U.newbie, 'select slug from public.pmh_my_links()'); check('npp_new sees 3 active links (no CRMs)', r.rows?.length === 3 && !r.rows.some(x=>x.slug.includes('crm')), r);
-r = await as(U.newbie, 'select * from public.pmh_my_checklist()'); check('npp_new has 5 checklist items', r.rows?.length === 5, r);
+r = await as(U.newbie, 'select * from public.pmh_my_checklist()'); check('npp_new has 7 checklist items', r.rows?.length === 7, r);
 const item = r.rows?.[0]?.item_id;
 r = await as(U.newbie, 'select public.pmh_set_checklist($1,true)', [item]); check('tick item', !r.err, r);
 r = await as(U.newbie, 'select count(*)::int n from public.pmh_my_checklist() where done'); check('1 done', r.rows?.[0]?.n === 1, r);
