@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { ROLES, roleLabel, isManager } from '../../../lib/roles';
+import { ROLES, roleLabel } from '../../../lib/roles';
 import { useHub } from '../HubContext';
-import { PageHero } from '../ui';
+import { PageHead, Sec } from '../parts';
 
 const EMPTY = { email: '', full_name: '', role: 'npp_new', status: 'active' };
 
@@ -15,7 +15,7 @@ const MESSAGES = {
 };
 
 export default function Admin() {
-  const { member } = useHub();
+  const { member, manager } = useHub();
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState('');
@@ -29,8 +29,8 @@ export default function Admin() {
   }, []);
 
   useEffect(() => {
-    if (isManager(member.role)) load();
-  }, [member, load]);
+    if (manager) load();
+  }, [manager, load]);
 
   async function save(e) {
     e.preventDefault();
@@ -54,73 +54,74 @@ export default function Admin() {
     load();
   }
 
-  if (!isManager(member.role)) {
-    return <p className="error">{MESSAGES.not_allowed}</p>;
-  }
+  if (!manager) return <p className="note bad" role="alert">{MESSAGES.not_allowed}</p>;
 
   const roleChoices = member.role === 'owner' ? ROLES : ROLES.filter((r) => r.code !== 'owner' && r.code !== 'admin');
 
   return (
     <>
-      <PageHero eyebrow="QUẢN TRỊ" title="Quản lý thành viên">
-        Cấp quyền, đổi vai trò hoặc khóa tài khoản thành viên Hub.
-      </PageHero>
-      <p className="muted">Thêm email Google để cấp quyền vào Hub. Sửa lại cùng email để đổi vai trò hoặc khoá.</p>
+      <PageHead title="Quản trị thành viên" intro="Thêm email Google để cấp quyền vào Hub. Sửa lại cùng email để đổi vai trò hoặc khoá." icon="admin" />
 
-      <div className="card" style={{ marginTop: 16 }}>
-        <form onSubmit={save} className="form-row">
-          <div>
-            <label htmlFor="f-email">Email Google</label>
-            <input id="f-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+      <Sec title="Cấp quyền hoặc sửa thành viên" icon="user">
+        <form onSubmit={save} className="panel">
+          <div className="fgrid">
+            <div>
+              <label htmlFor="f-email">Email Google</label>
+              <input id="f-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="f-name">Họ tên</label>
+              <input id="f-name" type="text" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="f-role">Vai trò</label>
+              <select id="f-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                {roleChoices.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="f-status">Trạng thái</label>
+              <select id="f-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                <option value="active">Hoạt động</option>
+                <option value="disabled">Khoá</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label htmlFor="f-name">Họ tên</label>
-            <input id="f-name" type="text" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          <div className="row-actions mt12">
+            <button className="btn pri" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
+            {form.email && <button className="btn" type="button" onClick={() => setForm(EMPTY)}>Làm mới</button>}
           </div>
-          <div>
-            <label htmlFor="f-role">Vai trò</label>
-            <select id="f-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              {roleChoices.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="f-status">Trạng thái</label>
-            <select id="f-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-              <option value="active">Hoạt động</option>
-              <option value="disabled">Khoá</option>
-            </select>
-          </div>
-          <button className="btn" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
+          {msg && <p className="note ok mt12" role="status">{msg}</p>}
+          {err && <p className="note bad mt12" role="alert">{err}</p>}
         </form>
-        {msg && <p style={{ color: 'var(--green)', marginBottom: 0 }}>{msg}</p>}
-        {err && <p className="error" style={{ marginBottom: 0 }}>{err}</p>}
-      </div>
+      </Sec>
 
-      <h2>Danh sách ({rows.length})</h2>
-      <div className="card" style={{ overflowX: 'auto' }}>
-        <table>
-          <thead>
-            <tr><th>Email</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Đã đăng nhập</th><th></th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.email}>
-                <td>{r.email}</td>
-                <td>{r.full_name}</td>
-                <td>{roleLabel(r.role)}</td>
-                <td>{r.status === 'active' ? 'Hoạt động' : 'Khoá'}</td>
-                <td>{r.last_login_at ? new Date(r.last_login_at).toLocaleString('vi-VN') : (r.linked ? 'Có' : 'Chưa')}</td>
-                <td>
-                  <button type="button" className="btn" style={{ padding: '4px 10px', fontSize: '.85rem' }}
-                    onClick={() => setForm({ email: r.email, full_name: r.full_name, role: r.role, status: r.status })}>
-                    Sửa
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Sec title={`Danh sách thành viên (${rows.length})`} icon="team">
+        <div className="panel" style={{ overflowX: 'auto', padding: 0 }}>
+          <table className="tbl">
+            <thead>
+              <tr><th>Email</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th></th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.email}>
+                  <td>{r.email}</td>
+                  <td>{r.full_name}</td>
+                  <td><span className="badge info">{roleLabel(r.role)}</span></td>
+                  <td>{r.status === 'active' ? <span className="badge ok">Hoạt động</span> : <span className="badge bad">Khoá</span>}</td>
+                  <td>{r.last_login_at ? new Date(r.last_login_at).toLocaleString('vi-VN') : r.linked ? 'Có' : 'Chưa'}</td>
+                  <td>
+                    <button type="button" className="btn sm"
+                      onClick={() => setForm({ email: r.email, full_name: r.full_name, role: r.role, status: r.status })}>
+                      Sửa
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Sec>
     </>
   );
 }

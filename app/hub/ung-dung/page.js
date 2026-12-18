@@ -1,16 +1,13 @@
 'use client';
-import { PageHero } from '../ui';
-import AppTiles from '../AppTiles';
+import { Catalog, PageHead } from '../parts';
 
-export default function Apps() {
+const TYPES = ['app', 'library'];
+
+export default function Page() {
   return (
     <>
-      <PageHero eyebrow="ỨNG DỤNG" title="Ứng dụng nghiệp vụ">
-        Các công cụ làm việc anh/chị được dùng theo vai trò. Mỗi ứng dụng mở ở tab mới.
-      </PageHero>
-      <section className="sec">
-        <AppTiles big />
-      </section>
+      <PageHead title="Ứng dụng nghiệp vụ" intro="Truy cập nhanh các ứng dụng theo vai trò. Bấm vào biểu tượng để mở trong thẻ mới." icon="apps" />
+      <Catalog k="apps" types={TYPES} apps />
     </>
   );
 }

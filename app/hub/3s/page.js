@@ -1,33 +1,50 @@
 'use client';
-import { PageHero, GoldIcon, ResourceRow } from '../ui';
-import { PILLARS } from '../../../lib/content';
-import { withPillarNames } from '../../../lib/resources';
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useHub } from '../HubContext';
+import { Ico } from '../Sprite';
+import { Catalog, PageHead, Tiles3S, count3s } from '../parts';
+import { CATS, CAT_ICON, CAT_SHORT, EXTRA_CATS } from '../../../lib/catalog';
 
-export default function ThreeS() {
-  const all = withPillarNames();
+function View() {
+  const { visible } = useHub();
+  const cur = useSearchParams().get('c');
+  const head = <PageHead title="3S — Ba trụ cột kinh doanh" intro="Chọn một trụ cột để xem tài nguyên liên quan." icon="3s" />;
+  if (!cur || !CATS[cur]) {
+    return (
+      <>
+        {head}
+        <Tiles3S />
+        <div className="lbl">Danh mục bổ sung (không phải định nghĩa 3S)</div>
+        <div className="qg">
+          {EXTRA_CATS.map((c) => (
+            <Link key={c} className="tile" href={'/hub/3s?c=' + c}>
+              <span className="ibox"><Ico name={CAT_ICON[c]} /></span>
+              <span className="tx"><strong>{CATS[c]}</strong><span className="sub">{count3s(visible, c)} tài nguyên · bộ lọc bổ sung</span></span>
+            </Link>
+          ))}
+        </div>
+      </>
+    );
+  }
   return (
     <>
-      <PageHero eyebrow="3S" title="Ba trụ cột của Prosumer">
-        Selling, Sponsoring và Servicing: Bán hàng, Bảo trợ và Chăm sóc.
-      </PageHero>
-      {PILLARS.map((p) => {
-        const list = all.filter((r) => r.pillars.includes(p.code));
-        return (
-          <section key={p.code} id={p.code} className="sec">
-            <div className="pillar-head">
-              <GoldIcon name={p.icon} size="lg" />
-              <div>
-                <h2 className="pillar-h">{p.name} <span>· {p.vi}</span></h2>
-                <p className="muted" style={{ margin: 0 }}>{p.desc}</p>
-              </div>
-            </div>
-            <div className="res-list">
-              {list.map((r) => <ResourceRow key={r.id} r={r} />)}
-              {list.length === 0 && <p className="muted">Chưa có tài nguyên cho trụ cột này.</p>}
-            </div>
-          </section>
-        );
-      })}
+      {head}
+      <Link className="btn sm mb8" href="/hub/3s"><Ico name="back" />Quay lại</Link>
+      <div className="chips">
+        <Link className="chip" href="/hub/3s">Tổng quan 3S</Link>
+        {Object.keys(CATS).map((c) => (
+          <Link key={c} className="chip" href={'/hub/3s?c=' + c} aria-current={cur === c ? "page" : undefined}>{CAT_SHORT[c]}</Link>
+        ))}
+      </div>
+      <h2>{CATS[cur]}</h2>
+      {EXTRA_CATS.includes(cur) && <p className="note info">Đây là danh mục bổ sung, không phải một phần định nghĩa 3S.</p>}
+      <Catalog k={'3s-' + cur} fixedCat={cur} />
     </>
   );
+}
+
+export default function Page() {
+  return <Suspense fallback={null}><View /></Suspense>;
 }

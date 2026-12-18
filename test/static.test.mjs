@@ -47,9 +47,32 @@ test('có trang Chính sách bảo mật và Điều khoản sử dụng công k
 });
 
 test('mọi mục điều hướng đều có trang tương ứng', async () => {
-  const { NAV } = await import('../lib/content.js');
-  for (const n of NAV) {
+  const { NAV, ADMIN_NAV } = await import('../lib/catalog.js');
+  for (const n of [...NAV, ADMIN_NAV, { href: '/hub/tim-kiem' }]) {
     const dir = n.href === '/hub' ? 'app/hub' : `app${n.href}`;
     assert.ok(fs.existsSync(path.join(root, dir, 'page.js')), n.href);
+  }
+});
+
+test('danh mục Hub: mọi mục được tham chiếu đều tồn tại, không bịa liên kết', async () => {
+  const c = await import('../lib/catalog.js');
+  const ids = new Set([...c.RESOURCES.map((r) => r.id), ...Object.keys(c.APP_META)]);
+  for (const n of c.NEEDS) for (const id of n.ids) assert.ok(ids.has(id), `${n.id} → ${id}`);
+  assert.equal(c.ONBOARDING.length, 7);
+  for (const t of c.ONBOARDING) for (const [, id] of t.resources) if (id) assert.ok(ids.has(id), id);
+  for (const r of c.RESOURCES) {
+    assert.equal(r.url, null, r.id);
+    assert.ok(c.AUD[r.aud], r.id);
+    for (const k of r.cats) assert.ok(c.CATS[k], r.id);
+  }
+  for (const p of c.APP_PLACEHOLDERS) assert.ok(c.APP_META[p.slug], p.slug);
+});
+
+test('trang Hub tham chiếu id có thật trong danh mục', async () => {
+  const c = await import('../lib/catalog.js');
+  const ids = new Set([...c.RESOURCES.map((r) => r.id), ...Object.keys(c.APP_META)]);
+  const src = read('app/hub/page.js');
+  for (const m of src.matchAll(/(?:R\(\[|openDetail\()([^\])]+)/g)) {
+    for (const id of m[1].match(/'([a-z0-9-]+)'/g) || []) assert.ok(ids.has(id.slice(1, -1)), id);
   }
 });
