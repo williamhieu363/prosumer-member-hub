@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabase';
 import { ROLES, roleLabel } from '../../../lib/roles';
 import { useHub } from '../HubContext';
 import { PageHead, Sec } from '../parts';
+import MicroAdmin from './MicroAdmin';
 
 const EMPTY = { email: '', full_name: '', role: 'npp_new', status: 'active' };
 
@@ -122,6 +123,8 @@ export default function Admin() {
           </table>
         </div>
       </Sec>
+
+      <MicroAdmin />
     </>
   );
 }

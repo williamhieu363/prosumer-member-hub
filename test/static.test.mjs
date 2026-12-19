@@ -76,3 +76,20 @@ test('trang Hub tham chiếu id có thật trong danh mục', async () => {
     for (const id of m[1].match(/'([a-z0-9-]+)'/g) || []) assert.ok(ids.has(id.slice(1, -1)), id);
   }
 });
+
+test('điểm danh: nhãn ngày theo lịch Việt Nam, không lệch múi giờ', async () => {
+  const { dayLabel, longDate, actionGroupLabel } = await import('../lib/diemdanh.js');
+  assert.equal(dayLabel('2026-12-19'), 'T7');
+  assert.equal(dayLabel('2026-12-21'), 'T2');
+  assert.equal(dayLabel('2026-12-20'), 'CN');
+  assert.equal(longDate('2026-12-19'), 'Thứ Bảy, 19/12');
+  assert.equal(actionGroupLabel('learning'), 'Học');
+});
+
+test('điểm danh: migration giữ mốc 35/59/81, 7 mã, chỉ đọc Học viện', () => {
+  const sql = read('supabase/migrations/20261219100000_pmh_005_diem_danh.sql');
+  for (const n of ['35', '59', '81']) assert.ok(sql.includes(`v_target := ${n}`), n);
+  for (const c of ['B1', 'B2', 'S1', 'S2', 'C1', 'C2', 'H1']) assert.ok(sql.includes(`('${c}'`), c);
+  const hv = /(insert|update|delete|alter|drop|truncate)[^;]*public\.(lesson_progress|enrollments|lessons|profiles)/i;
+  assert.ok(!hv.test(sql), 'không ghi vào bảng Học viện');
+});

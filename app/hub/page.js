@@ -12,11 +12,12 @@ export default function Home() {
   const { role, pick, favorites, openDetail, visible, items, manager, viewAs } = useHub();
   const R = (ids, empty) => <MRows list={pick(ids)} empty={empty} />;
   const need = <Link className="btn" href="/hub/toi-dang-can">Tôi đang cần…</Link>;
+  const checkin = <Link className="btn pri" href="/hub/diem-danh">Điểm danh hôm nay</Link>;
 
   if (role === 'npp_new') {
     return (
       <>
-        <Hero cmp tag="NPP mới" title="Chào mừng đến Prosumer Hub" lead="Bắt đầu nhẹ nhàng từ lộ trình nhập môn." />
+        <Hero cmp tag="NPP mới" title="Chào mừng đến Prosumer Hub" lead="Bắt đầu nhẹ nhàng từ lộ trình nhập môn.">{checkin}</Hero>
         <Onboarding />
         <Sec title="3S — Ba trụ cột" icon="3s" cls="tight"><Tiles3S compact /></Sec>
         <Sec title="Ứng dụng của bạn" icon="apps" more={APPS_MORE} cls="tight"><MyApps /></Sec>
@@ -32,7 +33,8 @@ export default function Home() {
     return (
       <>
         <Hero tag="Nhà phân phối" title="Công cụ cho công việc hôm nay" lead="Chọn trụ cột bạn cần: Bán hàng, Bảo trợ hoặc Chăm sóc.">
-          <button className="btn pri" type="button" onClick={() => openDetail('so-tay')}>Mở Sổ tay Hành động</button>
+          {checkin}
+          <button className="btn" type="button" onClick={() => openDetail('so-tay')}>Mở Sổ tay Hành động</button>
           {need}
         </Hero>
         <Sec title="Bán hàng · Bảo trợ · Chăm sóc" icon="3s"><Tiles3S /></Sec>
